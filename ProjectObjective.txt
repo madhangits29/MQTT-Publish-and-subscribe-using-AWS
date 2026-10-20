@@ -1,0 +1,4 @@
+Develop an application on STM32 microcontroller that securely connects to AWS IOT core Via MQTT.
+
+Subscribe to MQTT topic for receiving Message
+Publish    real time-time sensor data to MQTT topic
