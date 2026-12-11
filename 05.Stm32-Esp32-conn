@@ -1,0 +1,49 @@
+Here is your text with grammar, spelling, and capitalization corrected while keeping your exact technical setup:
+
+---
+
+I am learning and connecting these components. Just helping with that is enough—please correct my grammar.
+
+**STM32**
+
+**UART4 – ESP32 Communication**
+
+* `PA0`: UART4 TX
+* `PA1`: UART4 RX
+* Baud rate: 115200
+* DMA (UART4 RX): Circular mode, direction set to Peripheral to Memory (allows received data to be stored in memory)
+* Enable the global NVIC interrupt
+
+**UART2**
+
+* Serial communication for logging, connected to the onboard ST-LINK MCU
+* `PA2`: UART2 TX
+* `PA3`: UART2 RX
+* Mode: Asynchronous
+
+**I2C – Temperature Sensor**
+
+* `PB8`: I2C1 SCL
+* `PB9`: I2C1 SDA
+* Mode: I2C
+
+**FreeRTOS Configuration**
+
+* We are using FreeRTOS, so we need to change the HAL timebase from SysTick to Timer 6 (`TIM6`).
+* SysTick is used by FreeRTOS for internal scheduling, so we dedicate the timebase clock to `TIM6`.
+* NVIC Priority Group: Group 4
+
+**Code Generation (NVIC)**
+
+1. Uncheck **System tick timer** (`SysTick`).
+2. Uncheck **Pendable request for system service** (`PendSV`).
+3. Uncheck **System service call via SWI instruction** (`SVC`).
+
+These are handled by FreeRTOS, so we do not generate them in HAL/NVIC.
+
+---
+
+### Key Fixes Made
+
+* **Spelling & typos:** `pheripharal` → *peripheral*, `temprature` → *temperature*, `I2cs1` → *I2C1*, `deleticate` → *dedicate*, `Penadable PSV` → *PendSV*, `svc hangler` → *SVC handler*, `gra,mer` → *grammar*.
+* **Clarity & consistency:** Standardized pin labels (`PA0`/`PA1` for UART4, `PA2`/`PA3` for UART2, `PB8`/`PB9` for I2C1) and turned run-on notes into clean bullet points.
