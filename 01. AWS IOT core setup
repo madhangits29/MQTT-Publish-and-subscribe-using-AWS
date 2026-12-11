@@ -1,0 +1,40 @@
+/*
+ * AWS IoT Core Setup
+ * ------------------
+ * Overview:
+ *   1. Sign up for and set up an Amazon Web Services (AWS) account.
+ *   2. Create an AWS IoT Thing.
+ *   3. Configure a policy and attach it to the Thing's certificate.
+ *   4. Generate the certificates and the required keys.
+ *
+ * ---------------------------------------------------------------
+ *
+ * Step 1: Create an AWS account
+ *   1. Go to https://aws.amazon.com and click "Create an AWS Account".
+ *   2. Enter your email address, a password, and an account name.
+ *   3. Provide contact details and a payment method (a credit or debit
+ *      card is required, even for the Free Tier).
+ *   4. Verify your phone number and choose a support plan (Basic is free).
+ *   5. Sign in to the AWS Management Console.
+ *
+ * Step 2: Open AWS IoT Core
+ *   1. In the console search bar, type "IoT Core" and open it.
+ *   2. Select the AWS Region closest to you (for example, eu-central-1
+ *      Frankfurt or eu-west-1 Ireland). Use the same region everywhere,
+ *      because things, certificates, and policies are region-specific.
+ *   3. Note your account's device data endpoint under
+ *      Settings. The device needs it to connect.
+ *
+ * Step 3: Create the Thing, policy, and certificates
+ *   (see the previous notes: Create Thing -> Auto-generate certificate
+ *    -> Create policy -> Attach policy to the certificate)
+ *
+ * Step 4: Download and store the files
+ *   - Device certificate (xxxx-certificate.pem.crt)
+ *   - Private key (xxxx-private.pem.key)   <- downloadable only once
+ *   - Amazon Root CA 1 (AmazonRootCA1.pem)
+ *
+ * Security tips:
+ *   - Never commit the private key to a public Git repository.
+ *   - Enable MFA on the root account and use an IAM user for daily work.
+ */

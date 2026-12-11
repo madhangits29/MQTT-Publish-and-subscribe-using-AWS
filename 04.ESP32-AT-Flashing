@@ -1,0 +1,25 @@
+We need the ESp32-AT project source  because we have to add the certificates to rebuild the firmware and flash to Esp32 module
+
+After Install necseeary packages
+
+Move to the c > ESP32-AT> esp32-AT
+
+Run the below Cmd
+
+
+
+connection Steps
+
+step1: Intialize ESP32 wifi module
+step2: Connect to the Wifi Network
+step3: Configure SNTP for Time synchronization
+Step 4: Configurew The Mqqt client for Tls
+
+SNTP - since we are not maintaininng Esp32 realtime clock with bbu unit , it doesnt know the currebt time on boot , Thats why SNTP is used to fetch the currebt time from a SNTP server
+
+Step4 : connecting to Mqtt client 
+
+client name use thing created in IOT cloude
+Mqtt broker -> settings -> view domain->copy to the domain name
+Port number 8883
+Step:5 Establish MQTT connection

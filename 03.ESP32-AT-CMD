@@ -1,0 +1,28 @@
+/*
+ * ESP32-AT Overview
+ * -----------------
+ * ESP32-AT is a firmware solution that enables an ESP module to work as a
+ * peripheral, while an MCU (for example, an STM32) acts as the host.
+ *
+ *   ESP32 -> Peripheral
+ *   STM32 -> Host
+ *
+ * Communication flow:
+ *   The host sends AT commands to the ESP32 chip. The chip processes them
+ *   and sends a response back (for example, "OK", "ERROR", or data).
+ *
+ * The ESP32-AT firmware supports a comprehensive set of AT commands:
+ *   - Wi-Fi commands    (e.g., AT+CWMODE, AT+CWJAP)
+ *   - TCP/IP commands   (e.g., AT+CIPSTART, AT+CIPSEND)
+ *   - MQTT commands     (e.g., AT+MQTTUSERCFG, AT+MQTTCONN, AT+MQTTPUB)
+ *
+ * The firmware simplifies wireless and network communication for embedded
+ * systems by abstracting complex network protocol stacks. The host MCU only
+ * sends simple text commands instead of implementing Wi-Fi, TCP/IP, TLS,
+ * and MQTT itself.
+ *
+ *  +----------------+   Tx ---- AT Cmd ---->  Rx   +--------------+
+ *  |    Host MCU    |                              |   ESP Chip   | <====> Wi-Fi
+ *  |    (STM32)     |   Rx <---- AT Rsp -----  Tx  |              |
+ *  +----------------+                              +--------------+
+ */

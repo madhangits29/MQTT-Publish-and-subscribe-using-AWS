@@ -1,0 +1,46 @@
+/*
+ * AWS IoT Core: Thing, Certificate, and Policy Setup
+ * ---------------------------------------------------
+ * IoT Thing
+ * A Thing is the digital counterpart of your physical IoT device.
+ * Registering a device in the AWS IoT registry lets you securely manage its
+ * certificates, policies, and interactions.
+ *
+ * It helps you:
+ *   - Collect sensor data from the physical device
+ *   - Send control commands to the device
+ *   - Integrate with other AWS services for monitoring and analysis
+ *
+ * Create a Thing
+ *   1. Log in to the AWS Console and open AWS IoT Core.
+ *   2. Go to Manage -> All devices -> Things -> Create things.
+ *   3. Choose "Create single thing" and enter a descriptive name.
+ *   4. Device Shadow: a shadow stores and synchronizes the current state of
+ *      the device. For this setup, select "No shadow".
+ *   5. Certificate: choose "Auto-generate a new certificate" (recommended;
+ *      it simplifies the process).
+ *   6. Download the device certificate, private key, and Amazon Root CA.
+ *      The private key can only be downloaded once, so store it safely.
+ *
+ * Create an IoT Policy for the device
+ * A policy defines which actions the device is allowed to perform.
+ *
+ * Key actions:
+ *   1. iot:Connect   - Allows the device to establish a connection to
+ *                      AWS IoT Core.
+ *   2. iot:Publish   - Allows the device to send messages to specific
+ *                      MQTT topics.
+ *   3. iot:Subscribe - Allows the device to subscribe to topics and
+ *                      listen for messages.
+ *   4. iot:Receive   - Allows the device to receive messages from the
+ *                      topics it is subscribed to.
+ *
+ * Note: a wildcard resource ("*") allows access to all topics. This is
+ * fine for testing, but in production always follow the principle of
+ * least privilege and allow only the specific client IDs and topics
+ * the device needs.
+ *
+ * Attach the policy
+ * Attaching the policy is important because it is what authorizes the
+ * device to connect and communicate. Without it, the connection is denied.
+ */
