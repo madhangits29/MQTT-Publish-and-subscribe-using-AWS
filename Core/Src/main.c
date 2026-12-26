@@ -26,6 +26,9 @@
 #include "application_config.h"
 #include "logging_stack.h"
 #include "mqtt_helper.h"
+#include "sensor_util.h"
+#include "FreeRTOS.h"
+#include "task.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -71,6 +74,57 @@ static void MX_TIM2_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
+void mqtt_publish_task(void *parameters)
+{
+
+  // Declaring sensor values
+
+	uint8_t humidity = 0;
+	float temprature = 0.0;
+	char payload[64] ;
+	while(1)
+	{
+
+		get_temperature_reading(&temprature);
+		get_humidity_reading(&humidity);
+
+		LogDebug (("Sensor readings: Temprature: %.2fC , Humidity: %d", temprature, humidity));
+
+		// size_t returns the size of the variable
+		// snprintf(
+	            // 1. Array name (e.g., cmd_buf)
+	            // 2. Array size in bytes (e.g., 128)
+	          // 3. Template string + format specifiers
+	          // 4. Variables (0, 1, or more—matching %)
+
+size_t payload_len =	 snprintf(payload, sizeof(payload), "{\"temp\":%.1f,\"humidity\":%d}", temprature, humidity);
+
+mqtt_status_t status = mqtt_publish("SENSOR_DATA_TOPIC",strlen(SENSOR_DATA_TOPIC),payload,payload_len);
+
+if (status == MQTT_SUCCESS)
+{
+	LogInfo(("Mqtt Publish succesfull: Topic %s",SENSOR_DATA_TOPIC));
+}
+else
+	LogInfo (("Mqtt Publish Failed"));+
+
+	}
+
+	// Mqtt Publish data
+
+
+}
+
+
+void mqtt_receive_task(void *parameters)
+{
+	while(1)
+	{
+
+
+	}
+
+}
 /* USER CODE END 0 */
 
 /**
@@ -171,6 +225,21 @@ int main(void)
 	  Error_Handler();
   }
   LogInfo(("Successfully connect to MQTT broker: %s", MQTT_BROKER));
+
+
+  // 2 free RTOS Task
+
+  BaseType_t status;
+  status = xTaskCreate(mqtt_publish_task,"Publish sensor data",2048,NULL,1,NULL);
+  configASSERT(status == pdPASS);
+  status = xTaskCreate(mqtt_receive_task,"Receive sensor data",2048,NULL,1,NULL);
+    configASSERT(status == pdPASS);
+
+
+
+
+
+
 
   /* USER CODE END 2 */
 
