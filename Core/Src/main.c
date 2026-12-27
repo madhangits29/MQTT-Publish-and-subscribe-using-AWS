@@ -29,6 +29,7 @@
 #include "sensor_util.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "queue.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -54,6 +55,13 @@ TIM_HandleTypeDef htim2;
 UART_HandleTypeDef huart4;
 UART_HandleTypeDef huart2;
 DMA_HandleTypeDef hdma_uart4_rx;
+
+QueueHandle_t mqtt_tx_queue ;
+QueueHandle_t mqtt_rx_queue ;
+
+
+
+
 
 /* USER CODE BEGIN PV */
 
@@ -81,7 +89,8 @@ void mqtt_publish_task(void *parameters)
 
 	uint8_t humidity = 0;
 	float temprature = 0.0;
-	char payload[64] ;
+	//char payload[64] ;
+	mqtt_queue_item_t item = {.operation = MQTT_OPERATION_PUBLISH,.topic = SENSOR_DATA_TOPIC,.topic_length = strlen(SENSOR_DATA_TOPIC),};
 	while(1)
 	{
 
@@ -90,35 +99,53 @@ void mqtt_publish_task(void *parameters)
 
 		LogDebug (("Sensor readings: Temprature: %.2fC , Humidity: %d", temprature, humidity));
 
-		// size_t returns the size of the variable
-		// snprintf(
-	            // 1. Array name (e.g., cmd_buf)
-	            // 2. Array size in bytes (e.g., 128)
-	          // 3. Template string + format specifiers
-	          // 4. Variables (0, 1, or more—matching %)
 
-size_t payload_len =	 snprintf(payload, sizeof(payload), "{\"temp\":%.1f,\"humidity\":%d}", temprature, humidity);
+size_t payload_len = snprintf(item.payload, sizeof(item.payload), "{\"temp\":%.1f,\"humidity\":%d}", temprature, humidity);
 
-mqtt_status_t status = mqtt_publish("SENSOR_DATA_TOPIC",strlen(SENSOR_DATA_TOPIC),payload,payload_len);
+item.payload_length = payload_len;
 
-if (status == MQTT_SUCCESS)
+//  To post and Item on the queue we use RTOS xqsend function.
+
+if(xQueueSend(mqtt_tx_queue , &item ,portMAX_DELAY) == pdPASS)
 {
-	LogInfo(("Mqtt Publish succesfull: Topic %s",SENSOR_DATA_TOPIC));
+	LogInfo(("Queued MQTT Publish : TOPIC='%S'", SENSOR_DATA_TOPIC));
 }
-else
-	LogInfo (("Mqtt Publish Failed"));+
+else {
 
-	}
 
+	LogError(("Failed to queue MQTT Publish:  TOPIC ='%S'",SENSOR_DATA_TOPIC));
+}
+}
+
+	vTaskDelay(pdMS_TO_TICKS(MQTT_PUBLISH_TIME_BETWEEN_MS));
 	// Mqtt Publish data
 
 
 }
 
-
+// This Task receicve unsolicated Mqtt data
 void mqtt_receive_task(void *parameters)
 {
+
+	mqtt_queue_item_t item;
+
 	while(1)
+	{
+		xQueueReceive(mqtt_rx_queue,&item,portMAX_DELAY);
+
+		if (item.operation  == MQTT_OPERATION_RECEIVE && item.topic_length > 0 && item.payload_length > 0)
+		{
+
+			LogInfo(("\r\nReceived message:"));
+			LogInfo(( "Topic: %. *s",(int)item.topic_length, item.topic));
+			LogInfo(( "Message: %. *s",(int)item.payload_length, item.payload));
+
+
+		}
+
+	}
+
+	void at_cmd_handle_task(void *parameters)
 	{
 
 
@@ -161,6 +188,25 @@ int main(void)
   MX_I2C1_Init();
   MX_USART2_UART_Init();
   MX_TIM2_Init();
+
+
+  // Crete Queue
+
+  mqtt_tx_queue = xQueueCreate(5,sizeof(mqtt_queue_item_t));
+  mqtt_rx_queue = xQueueCreate(5,sizeof(mqtt_queue_item_t));
+
+  if ((mqtt_tx_queue == NULL  || mqtt_rx_queue == NULL))
+  {
+
+	  LogError(("Queue Creation failed"));
+
+
+  }
+  else
+  {
+	  LogError(("Mqtt Tx and Rx creates Succusfully"));
+
+  }
   /* USER CODE BEGIN 2 */
 
 
@@ -182,6 +228,7 @@ int main(void)
   while (esp32_join_ap((uint8_t *)WIFI_SSID, (uint8_t *)WIFI_PASSWORD   ) != ESP32_OK) {
 
 	  LogInfo(("Retrying to join Access Point: %s", WIFI_SSID));
+
 
   }
   LogInfo (("Successfully joined Access Point: %s", WIFI_SSID));
@@ -230,15 +277,20 @@ int main(void)
   // 2 free RTOS Task
 
   BaseType_t status;
-  status = xTaskCreate(mqtt_publish_task,"Publish sensor data",2048,NULL,1,NULL);
+  status = xTaskCreate(mqtt_publish_task,"Publish sensor data",2048,NULL,2,NULL);
   configASSERT(status == pdPASS);
-  status = xTaskCreate(mqtt_receive_task,"Receive sensor data",2048,NULL,1,NULL);
+ status = xTaskCreate(mqtt_receive_task,"Receive sensor data",2048,NULL,2,NULL);
+
+  configASSERT(status == pdPASS);
+  status = xTaskCreate(at_cmd_handle_task,"Mqtt send and Receive",2048,NULL,1,NULL);
+
     configASSERT(status == pdPASS);
 
 
 
 
-
+// calling scheddular for RTOS task
+  vTaskStartScheduler();
 
 
   /* USER CODE END 2 */

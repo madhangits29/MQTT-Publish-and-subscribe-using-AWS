@@ -32,6 +32,25 @@ extern "C" {
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+typedef enum{
+
+MQTT_OPERATION_PUBLISH,
+MQTT_OPERATION_RECEIVE,
+MQTT_OPERATION_SUBSCRIBE,
+
+}mqtt_operation_t;
+
+typedef struct {
+
+	mqtt_operation_t operation;  // Enum
+	char *topic;
+	size_t topic_length;
+	uint8_t payload[128];
+	size_t payload_length;
+
+
+}mqtt_queue_item_t;
+
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/

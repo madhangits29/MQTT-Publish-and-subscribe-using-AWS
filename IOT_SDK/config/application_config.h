@@ -46,7 +46,7 @@
 
 #define RAZORPAY_TOPIC                     "razorpay/payments"
 
-#define MQTT_PUBLISH_TIME_BETWEEN_MS       ( 10000U )
+#define MQTT_PUBLISH_TIME_BETWEEN_MS       ( 5000U )
 
 #define MAX_MQTT_PAYLOAD_SIZE              512
 #define MAX_MQTT_TOPIC_SIZE                80
